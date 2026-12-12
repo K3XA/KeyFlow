@@ -1,31 +1,79 @@
 name: Deploy KeyFlow to GitHub Pages
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: true
+
 jobs:
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install 7-Zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+
+      - name: Extract KeyFlow archive
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ARCHIVE="keyflow.7z"
+          EXTRACT_DIR="$RUNNER_TEMP/keyflow-extracted"
+          SITE_DIR="$RUNNER_TEMP/keyflow-site"
+
+          if [[ ! -f "$ARCHIVE" ]]; then
+            echo "::error::Could not find keyflow.7z in the repository root."
+            echo "Make sure the archive is named exactly keyflow.7z and uploaded to the repository root."
+            exit 1
+          fi
+
+          mkdir -p "$EXTRACT_DIR" "$SITE_DIR"
+          7z x "$ARCHIVE" "-o$EXTRACT_DIR" -y
+
+          INDEX_FILE="$(find "$EXTRACT_DIR" -type f -name index.html -print -quit)"
+          if [[ -z "$INDEX_FILE" ]]; then
+            echo "::error::No index.html was found inside keyflow.7z."
+            echo "The archive must contain the KeyFlow website files."
+            exit 1
+          fi
+
+          WEBSITE_DIR="$(dirname "$INDEX_FILE")"
+          cp -a "$WEBSITE_DIR/." "$SITE_DIR/"
+
+          if [[ ! -f "$SITE_DIR/styles.css" || ! -f "$SITE_DIR/app.js" ]]; then
+            echo "::error::The extracted website is missing styles.css or app.js."
+            exit 1
+          fi
+
+          echo "Website files extracted successfully:"
+          ls -la "$SITE_DIR"
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload artifact
+
+      - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: ${{ runner.temp }}/keyflow-site
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-        
