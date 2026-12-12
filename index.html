@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <title>KeyFlow — Type books. Build flow.</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">K</span><span>keyflow<small>TYPE BOOKS. BUILD FLOW.</small></span></a>
+      <nav>
+        <button class="nav-item active" data-page="home">⌂ <span>Home</span></button>
+        <button class="nav-item" data-page="library">▤ <span>Library</span></button>
+        <button class="nav-item" data-page="practice">⌨ <span>Practice</span></button>
+        <button class="nav-item" data-page="analytics">▥ <span>Analytics</span></button>
+        <button class="nav-item" data-page="settings">⚙ <span>Settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mini-profile"><div class="avatar">K</div><div><b>Guest typist</b><small>Local profile</small></div></div>
+        <small class="local-note">Your practice data stays on this device.</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><span class="eyebrow" id="date-label">YOUR DAILY PRACTICE</span><h1 id="page-title">Welcome back.</h1></div>
+        <div class="top-actions"><button class="icon-btn" id="theme-toggle" title="Toggle theme">◐</button><button class="primary-btn" id="quick-practice">Start typing ↗</button></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div><span class="pill">✦ YOUR PERSONAL TYPING STUDIO</span><h2>Find your <em>flow.</em><br>One page at a time.</h2><p>Build speed, accuracy, and focus by typing the books you love.</p><button class="light-btn" id="hero-start">Continue practicing <span>→</span></button></div>
+          <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="book-illustration"><span>THE<br>ART OF<br><i>FLOW</i></span><small>KEYFLOW EDITION</small></div><div class="floating-stat"><b id="hero-wpm">0</b><small>WPM TODAY</small></div></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>TOP SPEED</span><strong id="stat-wpm">0 <small>WPM</small></strong><small class="muted">Your best session</small></article>
+          <article class="stat-card"><span>ACCURACY</span><strong id="stat-accuracy">—</strong><small class="muted">Average accuracy</small></article>
+          <article class="stat-card"><span>TYPED TODAY</span><strong id="stat-words">0 <small>words</small></strong><small class="muted">Keep the momentum</small></article>
+          <article class="stat-card"><span>TOTAL XP</span><strong id="stat-xp">0 <small>XP</small></strong><small class="muted">Every keystroke counts</small></article>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">PICK UP WHERE YOU LEFT OFF</span><h2>Featured reads</h2></div><button class="text-btn" data-goto="library">Browse library →</button></div>
+        <div class="book-grid" id="featured-books"></div>
+        <div class="section-heading"><div><span class="eyebrow">CONSISTENCY IS EVERYTHING</span><h2>Your activity</h2></div></div>
+        <div class="heatmap-card"><div class="heatmap" id="heatmap"></div><div class="heatmap-legend"><span>Less</span><i></i><i></i><i></i><i></i><span>More</span></div></div>
+      </section>
+
+      <section class="page" id="page-library">
+        <div class="section-heading"><div><span class="eyebrow">THE READING ROOM</span><h2>Explore the library</h2><p class="muted">Choose a classic or bring your own text.</p></div><label class="upload-btn">＋ Upload book<input type="file" id="book-upload" accept=".txt,.epub,text/plain,application/epub+zip"></label></div>
+        <div class="library-tools"><input id="book-search" type="search" placeholder="Search title or author…"><select id="genre-filter"><option value="all">All genres</option><option>Adventure</option><option>Fiction</option><option>Horror</option><option>Fantasy</option><option>Custom</option></select></div>
+        <div class="book-grid" id="library-books"></div>
+        <p class="fine-print">Demo library contains sample passages. Add your own DRM-free EPUB or TXT files for private practice.</p>
+      </section>
+
+      <section class="page" id="page-practice">
+        <div class="practice-head"><div><span class="eyebrow">FOCUS MODE</span><h2 id="practice-title">Choose a book to begin</h2><p class="muted" id="practice-author">Select a title from your library.</p></div><div class="practice-actions"><button class="ghost-btn" id="zen-toggle">Zen mode</button><button class="ghost-btn" id="reset-practice">Restart ↺</button></div></div>
+        <div class="practice-stats"><div><small>WPM</small><b id="live-wpm">0</b></div><div><small>ACCURACY</small><b id="live-accuracy">100%</b></div><div><small>PROGRESS</small><b id="live-progress">0%</b></div><div><small>TIME</small><b id="live-time">00:00</b></div></div>
+        <div class="typing-card" id="typing-card">
+          <div class="typing-toolbar"><span>PASSAGE <b id="passage-number">01</b></span><span id="typing-hint">Start typing to begin</span></div>
+          <div class="passage" id="passage-display" tabindex="0" aria-label="Text to type">Choose a book in the Library to load a passage here.</div>
+          <textarea id="typing-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Click here and start typing the passage above…"></textarea>
+          <div class="typing-footer"><span>Tip: accuracy first, speed follows.</span><button class="primary-btn" id="next-passage">Next passage →</button></div>
+        </div>
+        <div class="session-result hidden" id="session-result"><h3>Passage complete ✦</h3><p id="result-summary"></p><button class="primary-btn" id="result-next">Continue →</button></div>
+      </section>
+
+      <section class="page" id="page-analytics">
+        <div class="section-heading"><div><span class="eyebrow">YOUR PROGRESS, MADE VISIBLE</span><h2>Analytics</h2><p class="muted">A local snapshot of your practice history.</p></div></div>
+        <div class="stats-grid analytics-stats"><article class="stat-card"><span>SESSIONS</span><strong id="an-sessions">0</strong></article><article class="stat-card"><span>WORDS TYPED</span><strong id="an-words">0</strong></article><article class="stat-card"><span>BEST WPM</span><strong id="an-best">0</strong></article><article class="stat-card"><span>AVERAGE ACCURACY</span><strong id="an-accuracy">—</strong></article></div>
+        <div class="analytics-panel"><div class="section-heading"><div><span class="eyebrow">WHERE YOUR FINGERS GET STUCK</span><h2>Common character pairs</h2></div></div><div id="ngrams" class="ngram-list"><p class="muted">Complete a practice session to see your most-missed character pairs.</p></div></div>
+        <div class="analytics-panel"><div class="section-heading"><div><span class="eyebrow">RECENT SESSIONS</span><h2>Practice history</h2></div></div><div id="history-list" class="history-list"><p class="muted">Your completed sessions will appear here.</p></div></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="section-heading"><div><span class="eyebrow">MAKE IT YOURS</span><h2>Settings</h2><p class="muted">Personalize your KeyFlow workspace.</p></div></div>
+        <div class="settings-panel"><h3>Appearance</h3><div class="setting-row"><div><b>Color theme</b><small>Choose the atmosphere for your typing desk.</small></div><select id="theme-select"><option value="midnight">Midnight</option><option value="paper">Paper</option><option value="nord">Nord</option><option value="rose">Rose Pine</option><option value="forest">Forest</option></select></div><div class="setting-row"><div><b>Typing sound</b><small>Subtle key feedback while practicing.</small></div><label class="switch"><input type="checkbox" id="sound-toggle"><span></span></label></div><div class="setting-row"><div><b>Zen mode</b><small>Hide distractions while typing.</small></div><label class="switch"><input type="checkbox" id="zen-setting"><span></span></label></div></div>
+        <div class="settings-panel"><h3>Data & privacy</h3><p class="muted">Books you upload and your practice history are stored locally in this browser. Nothing is sent to a server in this starter edition.</p><div class="setting-row"><div><b>Export practice data</b><small>Download your sessions and stats as JSON.</small></div><button class="ghost-btn" id="export-data">Export JSON</button></div><div class="setting-row"><div><b>Reset local data</b><small>Clear saved sessions, imported books and progress.</small></div><button class="danger-btn" id="clear-data">Clear data</button></div></div>
+        <div class="settings-panel"><h3>About KeyFlow</h3><p class="muted">An independent, local-first typing practice studio. KeyFlow is not affiliated with Typersguild.</p><span class="version-tag">KEYFLOW · STARTER EDITION</span></div>
+      </section>
+      <footer>KEYFLOW <span>·</span> TYPE BOOKS. BUILD FLOW. <span class="footer-right">Made for focused practice.</span></footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
