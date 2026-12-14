@@ -20,51 +20,42 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install 7-Zip
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y p7zip-full
-
-      - name: Extract KeyFlow archive
+      - name: Prepare site files
         shell: bash
         run: |
           set -euo pipefail
+          SITE="$RUNNER_TEMP/keyflow-site"
+          mkdir -p "$SITE"
 
-          ARCHIVE="keyflow.7z"
-          EXTRACT_DIR="$RUNNER_TEMP/keyflow-extracted"
-          SITE_DIR="$RUNNER_TEMP/keyflow-site"
-
-          if [[ ! -f "$ARCHIVE" ]]; then
-            echo "::error::Could not find keyflow.7z in the repository root."
-            echo "Make sure the archive is named exactly keyflow.7z and uploaded to the repository root."
+          # Prefer the updated website files at the repository root.
+          # This deliberately prevents an old keyflow.7z from overwriting them.
+          if [[ -f index.html && -f styles.css && -f app.js ]]; then
+            cp index.html styles.css app.js "$SITE/"
+            [[ ! -f README.md ]] || cp README.md "$SITE/"
+          elif [[ -f keyflow.7z ]]; then
+            sudo apt-get update
+            sudo apt-get install -y p7zip-full
+            mkdir -p "$RUNNER_TEMP/extracted"
+            7z x keyflow.7z "-o$RUNNER_TEMP/extracted" -y
+            INDEX="$(find "$RUNNER_TEMP/extracted" -type f -name index.html -print -quit)"
+            [[ -n "$INDEX" ]] || { echo 'index.html not found in keyflow.7z'; exit 1; }
+            SITE_DIR="$(dirname "$INDEX")"
+            cp "$SITE_DIR/index.html" "$SITE_DIR/styles.css" "$SITE_DIR/app.js" "$SITE/"
+            [[ ! -f "$SITE_DIR/README.md" ]] || cp "$SITE_DIR/README.md" "$SITE/"
+          else
+            echo 'Updated site files or keyflow.7z were not found.'
             exit 1
           fi
 
-          mkdir -p "$EXTRACT_DIR" "$SITE_DIR"
-          7z x "$ARCHIVE" "-o$EXTRACT_DIR" -y
-
-          INDEX_FILE="$(find "$EXTRACT_DIR" -type f -name index.html -print -quit)"
-          if [[ -z "$INDEX_FILE" ]]; then
-            echo "::error::No index.html was found inside keyflow.7z."
-            echo "The archive must contain the KeyFlow website files."
-            exit 1
-          fi
-
-          WEBSITE_DIR="$(dirname "$INDEX_FILE")"
-          cp -a "$WEBSITE_DIR/." "$SITE_DIR/"
-
-          if [[ ! -f "$SITE_DIR/styles.css" || ! -f "$SITE_DIR/app.js" ]]; then
-            echo "::error::The extracted website is missing styles.css or app.js."
-            exit 1
-          fi
-
-          echo "Website files extracted successfully:"
-          ls -la "$SITE_DIR"
+          test -s "$SITE/index.html"
+          test -s "$SITE/styles.css"
+          test -s "$SITE/app.js"
+          echo 'Deploying these files:'
+          ls -lh "$SITE"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -77,4 +68,3 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-        
